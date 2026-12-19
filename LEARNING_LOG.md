@@ -73,3 +73,65 @@ This log tracks what I built, what I learned, what problems I ran into, and how 
 - Complete **Pydantic v2** schemas in `app/schemas.py` (`ListingCreate`, `ListingUpdate`, `ListingPublic` with `owner_phone` validation/masking and `price_per_sqft`).
 - Build area conversion (`app/services/area.py`) and status transition rules (`app/services/status.py`).
 - Build CRUD, search/filter/sort/pagination, and status endpoints (`app/routers/listings.py`).
+
+---
+
+## Day 2 & Session 2 — 2026-12-19 (Pydantic v2 Schemas, Area & Status Services, CRUD & Workflow API)
+
+### 1. What I Completed
+- **Pydantic v2 Schemas (`app/schemas.py`, Feature F1 & F6):**
+  - Created `ListingCreate`, `ListingUpdate`, `ListingStatusUpdate`, `ListingPublic`, and `ListingListResponse`.
+  - Added `normalize_state()` (using `STATE_LOOKUP`) and phone normalization (stripping spaces and optional `+91`, checking 10 digits starting with `6`, `7`, `8`, or `9`).
+  - Added `mask_phone()` and `ListingPublic.from_listing()` to compute `price_per_sqft` (rounded to 2 decimals) and expose `owner_phone_masked` (`******0001`) instead of the full phone number.
+- **Area Conversion Service (`app/services/area.py`, Feature F4):**
+  - Created `AREA_TO_SQFT` dictionary and `convert_to_sqft()` supporting all 6 units (`sq_ft`, `sq_m`, `acre`, `hectare`, `guntha`, `cent`) with the exact project conversion factors, and verified all 6 conversions.
+- **Status Workflow Service (`app/services/status.py`, Feature F5):**
+  - Created `ALLOWED_TRANSITIONS` dictionary (`draft -> submitted`, `submitted -> verified/rejected`, `rejected -> draft`), custom exception `InvalidStatusTransitionError`, and `validate_status_transition()`.
+- **Listings Router & App Wiring (`app/routers/listings.py`, `app/main.py`, Feature F2, F4, F5):**
+  - Wired `Base.metadata.create_all(bind=engine)` and `listings` router into `app/main.py`.
+  - Implemented `POST /listings` (`201 Created`), `GET /listings/{listing_id}` (`200` / `404`), `PATCH /listings/{listing_id}` (`200` / `404` / `409` / `422` with automatic `area_sqft` recalculation), `DELETE /listings/{listing_id}` (soft delete returning `204 No Content`), and `POST /listings/{listing_id}/status` (`200` / `404` / `409`).
+  - Created a shared helper `get_active_listing_or_404()` to avoid repeating `404` / `is_deleted` checks across endpoints.
+  - Committed and pushed incremental updates (`66a91d4`, `578d165`, `5d708be`, `99023d2`).
+
+---
+
+### 2. What I Learned
+- **SQLAlchemy Model vs Pydantic Schema:**
+  - `Listing` in `models.py` defines how rows are stored in SQLite, while schemas in `schemas.py` validate incoming JSON and control outgoing JSON so internal/private fields (`owner_phone`, `is_deleted`) never leak.
+- **Phone Masking & Computed Fields:**
+  - Putting `mask_phone()` (`"******" + phone[-4:]`) and `price_per_sqft` inside `ListingPublic.from_listing()` ensures every API response follows the same formatting and privacy rules.
+- **Clean Lookup Dictionaries & Custom Exceptions:**
+  - Using `AREA_TO_SQFT` and `ALLOWED_TRANSITIONS` dictionaries keeps conversion factors and workflow rules in one place instead of scattering `if/elif` chains.
+  - Using `set()` (not `{}`) for `ListingStatus.VERIFIED` creates an empty set because `{}` creates an empty dictionary in Python.
+- **FastAPI Request Lifecycle & Dependency Injection:**
+  - Learned the full `POST /listings` flow: `Client -> FastAPI Router -> Pydantic Validation -> Depends(get_db) -> Area Service -> SQLAlchemy (db.add, db.commit, db.refresh) -> ListingPublic -> JSON Response -> db.close()`.
+- **HTTP Status Codes & Partial Updates (`PATCH`):**
+  - `201 Created` on POST, `204 No Content` on DELETE, `404 Not Found` for missing or soft-deleted records, `409 Conflict` for disallowed edits or status transitions, and `422` for Pydantic validation errors.
+  - `payload.model_dump(exclude_unset=True)` with `setattr()` updates only the fields sent in a `PATCH` request.
+
+---
+
+### 3. Problems I Encountered & How I Fixed Them
+1. **Unreachable validator line in `app/schemas.py` (`ListingUpdate.validate_phone`):**
+   - Initially indented `return normalize_phonr(value)` inside `if value is None:` right after `return None`, which prevented phone validation on `PATCH` requests. Fixed the indentation and verified that invalid phone numbers on `ListingUpdate` are rejected.
+2. **Accidental unused import & typo in `app/schemas.py`:**
+   - Editor auto-inserted `from turtle import title` and `normalize_phonr` was misspelled (still noted for cleanup alongside `"owneer_phone msuty..."`).
+3. **ImportError in `app/routers/listings.py`:**
+   - Wrote `from app.services import convert_to_sqft`, stopping at the `app/services` folder instead of the `area.py` module. Fixed to `from app.services.area import convert_to_sqft`.
+4. **Missing soft-delete check in `get_listing`:**
+   - Initially checked `if not listing:` without checking `listing.is_deleted`. Updated to `get_active_listing_or_404()` checking `if listing is None or listing.is_deleted:`.
+
+---
+
+### 4. How I Used AI for Learning (Honest Disclosure)
+- Learned Pydantic v2 (`BaseModel`, `ConfigDict`, `Field`, `@field_validator`), `APIRouter`, `Depends(get_db)`, `HTTPException`, `model_dump(exclude_unset=True)`, and HTTP status codes step by step with my AI mentor.
+- Wrote `app/schemas.py`, `app/services/area.py`, `app/services/status.py`, and the initial `app/routers/listings.py` routes myself, and asked the AI to review and debug errors (`ImportError` and indentation) as well as complete the `PATCH`, `DELETE`, and `POST /status` endpoints in `app/routers/listings.py` after explaining how each line works.
+- Tested endpoints against SQLite and verified `GET /health`, `POST /listings`, `GET /listings/{id}`, `PATCH`, `DELETE`, and status transitions.
+
+---
+
+### 5. Next Steps
+- Implement **Feature F3**: Search, filtering, sorting, and pagination on `GET /listings`.
+- Implement **Feature F7**: `sample_listings.csv` and `scripts/import_csv.py` with `import_errors.csv`.
+- Implement **Feature F8 & F9**: 15+ `pytest` tests on a separate test DB, logging, consistent JSON error handling, `.env.example`, `README.md`, and `WALKTHROUGH.md`.
+
