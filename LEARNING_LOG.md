@@ -135,3 +135,41 @@ This log tracks what I built, what I learned, what problems I ran into, and how 
 - Implement **Feature F7**: `sample_listings.csv` and `scripts/import_csv.py` with `import_errors.csv`.
 - Implement **Feature F8 & F9**: 15+ `pytest` tests on a separate test DB, logging, consistent JSON error handling, `.env.example`, `README.md`, and `WALKTHROUGH.md`.
 
+---
+
+## Day 3 & Session 3 — 2026-12-20 (Search, Filtering, Sorting & Pagination)
+
+### 1. What I Completed
+- **Search, Filter, Sort & Pagination Endpoint (`app/routers/listings.py`, Feature F3):**
+  - Added `SORT_OPTIONS` dictionary mapping `"price_asc"`, `"price_desc"`, `"newest"`, and `"area_desc"` to SQLAlchemy `order_by` expressions.
+  - Implemented `GET /listings` (`list_listings`) supporting optional filters: `state`, `district`, `property_type`, `status` (via `status_filter` with `Query(alias="status")`), `min_price`, `max_price`, `min_area_sqft`, `max_area_sqft`, and `q` (searching `title` and `locality`).
+  - Excluded soft-deleted rows using `Listing.is_deleted.is_(False)` and added pagination with `limit` (default `20`, max `50`) and `offset` (default `0`), returning `ListingListResponse` (`total`, `limit`, `offset`, `items`).
+  - Verified all 12 query parameters in FastAPI OpenAPI and committed/pushed (`898b472`).
+
+---
+
+### 2. What I Learned
+- **Path vs Query Parameters & `Query(...)` Validation:**
+  - Query parameters after `?` let users filter, sort, and paginate `GET /listings`, and `Query(default=20, ge=1, le=50)` lets FastAPI automatically reject requests exceeding `50` items with `422` to protect memory and database performance.
+- **SQLAlchemy 2 Dynamic Filtering (`select`, `func.count`, `ilike`, `or_`):**
+  - Building a `filters` list and unpacking it with `.where(*filters)` cleanly combines optional filters without writing nested `if/else` queries.
+  - Counting matching rows separately with `select(func.count()).select_from(Listing).where(*filters)` gives the true `total` before applying `.limit()` and `.offset()`.
+  - Using `Literal[...]` restricts `sort` to valid options and `Query(alias="status")` avoids shadowing FastAPI's `status` module.
+
+---
+
+### 3. Problems I Encountered & How I Fixed Them
+- Initially wasn't sure how to test all the query filters and pagination parameters. Learned how to test them both interactively via Swagger UI (`/docs`) and directly via query-string URLs (`?state=karnataka&sort=price_asc`, `?limit=51` for `422`).
+
+---
+
+### 4. How I Used AI for Learning (Honest Disclosure)
+- Asked my AI mentor to explain `select()`, `func.count()`, `ilike`, `or_`, `Literal`, `limit`/`offset`, and `Query(alias="status")` step by step, wrote `list_listings` in `app/routers/listings.py` myself, and had the AI verify the OpenAPI parameters and update this learning log entry.
+
+---
+
+### 5. Next Steps
+- Implement **Feature F7**: `sample_listings.csv` and `scripts/import_csv.py` with `import_errors.csv`.
+- Implement **Feature F8 & F9**: 15+ `pytest` tests on a separate test DB, logging, consistent JSON error handling, `.env.example`, `README.md`, and `WALKTHROUGH.md`.
+
+
