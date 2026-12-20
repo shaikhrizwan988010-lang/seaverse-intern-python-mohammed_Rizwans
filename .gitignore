@@ -5,3 +5,4 @@ __pycache__/
 *.db
 .DS_Store
 import_errors.csv
+.pytest_cache/
