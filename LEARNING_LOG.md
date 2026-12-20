@@ -172,4 +172,48 @@ This log tracks what I built, what I learned, what problems I ran into, and how 
 - Implement **Feature F7**: `sample_listings.csv` and `scripts/import_csv.py` with `import_errors.csv`.
 - Implement **Feature F8 & F9**: 15+ `pytest` tests on a separate test DB, logging, consistent JSON error handling, `.env.example`, `README.md`, and `WALKTHROUGH.md`.
 
+---
+
+## Day 3 & Session 4 — 2026-12-20 (CSV Importer, Automated Testing & Final Documentation)
+
+### 1. What I Completed
+- **Bulk CSV Import Tool (`sample_listings.csv`, `scripts/import_csv.py`, Feature F7):**
+  - Created `sample_listings.csv` with 30 made-up property records (24 valid rows across all property types/units + 6 deliberately invalid rows).
+  - Built `scripts/import_csv.py` to validate rows with `ListingCreate`, insert valid rows into SQLite, continue past bad rows, write `import_errors.csv`, and log the summary (`24 imported, 6 failed`).
+- **Automated Test Suite (`tests/conftest.py`, `tests/test_listings.py`, Feature F8):**
+  - Installed `pytest==9.2.0` and `httpx==0.29.0` and pinned them in `requirements.txt`.
+  - Built `tests/conftest.py` using `tmp_path` and `app.dependency_overrides[get_db]` so every test runs on a clean, isolated temporary SQLite database.
+  - Wrote 22 passing tests covering health check, create/phone masking, validation errors, all 6 area conversions, `PATCH` recalculation & `409`, soft delete & `404`, all 4 allowed and disallowed status transitions, filters/sorting/pagination, CSV import, and JSON error formatting.
+- **Logging, Error Formatting, Config & Docs (Feature F9):**
+  - Added `LOG_LEVEL` to `app/config.py`, created `.env.example`, and added Python `logging` + consistent JSON error handlers (`{"error": {"code", "message", "details"}}`) in `app/main.py`.
+  - Fixed minor typos in `app/schemas.py` (`normalize_phone` and error message).
+  - Completed `README.md` (setup in 5 commands, tests, CSV import, `curl` examples) and `WALKTHROUGH.md` (line-by-line explanation of every file).
+
+---
+
+### 2. What I Learned
+- **Resilient CSV Importing:**
+  - Converting empty CSV cells `""` to `None` before Pydantic validation and using `try ... except ValidationError` with `continue` lets bulk imports save valid rows and report all errors together in `import_errors.csv`.
+- **Logging vs `print()`:**
+  - Python's `logging` module adds timestamps, log levels (`INFO`, `WARNING`, `EXCEPTION`), and configurable verbosity without editing code.
+- **Automated Testing & Fixtures:**
+  - `pytest` fixtures set up and tear down a fresh test DB per test, and `app.dependency_overrides[get_db]` swaps the database dependency cleanly without changing production code.
+- **Uniform API Error Handling:**
+  - Registering `@app.exception_handler` in `app/main.py` ensures `404`, `409`, `422`, and `500` responses always return the same predictable JSON structure without leaking internal tracebacks.
+
+---
+
+### 3. Problems I Encountered & How I Fixed Them
+1. **`ModuleNotFoundError: No module named 'app'` when running `pytest` directly:**
+   - Running plain `pytest -v` failed while `python -m pytest -v` worked, and initially placed `sys.path.insert` *below* `from app.database import ...` in `tests/conftest.py`. Moved `PROJECT_ROOT` / `sys.path.insert` above the `app.*` imports, after which `pytest -v` passed all 22 tests.
+2. **Generated files (`import_errors.csv`, `.pytest_cache/`) showing in `git status`:**
+   - Added both to `.gitignore` so temporary test/import artifacts are not committed.
+
+---
+
+### 4. How I Used AI for Learning (Honest Disclosure)
+- Used my AI mentor to learn CSV error handling, `pytest` fixtures, `dependency_overrides`, `@pytest.mark.parametrize`, `logging`, and FastAPI exception handlers.
+- Asked the AI to generate `sample_listings.csv`, complete the final Polish/Error handlers (`Step 18A`), draft `README.md` and `WALKTHROUGH.md` after reviewing my exact files, and update this `LEARNING_LOG.md`, while I verified every test (`pytest -v` → 22 passed) and reviewed the line-by-line explanations to prepare for the live walkthrough.
+
+
 
