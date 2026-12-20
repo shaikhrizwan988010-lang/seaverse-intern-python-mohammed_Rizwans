@@ -194,3 +194,22 @@ def test_csv_import_on_separate_db(tmp_path):
     assert imported == 24
     assert failed == 6
     assert error_csv.exists()
+
+
+def test_consistent_json_error_format(client):
+    not_found = client.get("/listings/999")
+    assert not_found.status_code == 404
+    assert not_found.json() == {
+        "error": {
+            "code": 404,
+            "message": "Listing not found",
+            "details": [],
+        }
+    }
+
+    bad_input = client.post("/listings", json=make_payload(state="Atlantis"))
+    assert bad_input.status_code == 422
+    err_body = bad_input.json()["error"]
+    assert err_body["code"] == 422
+    assert err_body["message"] == "Validation failed"
+    assert err_body["details"][0]["field"] == "body.state"

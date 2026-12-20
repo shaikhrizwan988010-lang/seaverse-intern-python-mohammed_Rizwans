@@ -14,12 +14,12 @@ def normalize_state(value:str)->str:
 
 #appropraite phone number format
 
-def normalize_phonr(value:str)->str:
+def normalize_phone(value:str)->str:
     cleaned =value.replace(" ","")
     if cleaned.startswith("+91"):
         cleaned =cleaned[3:]
     if len(cleaned) !=10 or not cleaned.isdigit():
-        raise ValueError("owneer_phone msuty be a 10-digit indian mobile number")
+        raise ValueError("owner_phone must be a 10-digit Indian mobile number")
     if cleaned[0] not in ("6","7","8","9"):
         raise ValueError("Phone number must start with 6,7,8 or 9")
     return cleaned
@@ -42,11 +42,13 @@ class ListingCreate(BaseModel):
     owner_name: str = Field(min_length=2, max_length=80)
     owner_phone: str
     @field_validator("state")
+    @classmethod
     def validate_state(cls,value:str) ->str:
         return normalize_state(value)
     @field_validator("owner_phone")
+    @classmethod
     def validate_phone(cls,value:str) ->str:
-        return normalize_phonr(value)
+        return normalize_phone(value)
 
 class ListingUpdate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
@@ -74,7 +76,7 @@ class ListingUpdate(BaseModel):
     def validate_phone(cls, value: str | None) -> str | None:
         if value is None:
             return None
-        return normalize_phonr(value)
+        return normalize_phone(value)
 
 class ListingStatusUpdate(BaseModel):
     status: ListingStatus
