@@ -1,3 +1,5 @@
+#this code is taken from the chatGpt .i copy pasted the code .this is for testing the code.
+#i undertamd the code 
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker

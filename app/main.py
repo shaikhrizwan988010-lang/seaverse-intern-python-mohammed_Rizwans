@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from app.config import LOG_LEVEL
 from app.database import Base, engine
 from app.routers.listings import router as listing_router
-
+#configuring logging system
 logging.basicConfig(
     level=getattr(logging, LOG_LEVEL.upper(), logging.INFO),
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
@@ -19,7 +19,7 @@ Base.metadata.create_all(bind=engine)
 app = FastAPI(title="ZameenIQ API", description="ZameenIQ Listings Service")
 app.include_router(listing_router)
 
-
+#what error cause during listing 
 def error_response(code: int, message: str, details: list | None = None) -> JSONResponse:
     return JSONResponse(
         status_code=code,
