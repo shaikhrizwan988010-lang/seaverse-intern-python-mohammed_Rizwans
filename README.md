@@ -184,7 +184,7 @@ curl -X DELETE http://127.0.0.1:8000/listings/1
 
 ## What Is Not Included
 
-- **Bulk CSV Import (F7):** Not included in this submission. If added, I would build a `scripts/import_csv.py` CLI script using Python's `csv.DictReader`, validate each row with `ListingCreate`, skip invalid rows instead of stopping, write rejected rows to `import_errors.csv`, and log the import summary.
+- **Bulk CSV Import (F7):** Not included in this submission due to a lack of full understanding on my part—per the project guidelines, I chose to submit only the parts I understand well enough to explain line by line. If added later, I would build a `scripts/import_csv.py` CLI script using Python's `csv.DictReader`, validate each row with `ListingCreate`, skip invalid rows instead of stopping, write rejected rows to `import_errors.csv`, and log the import summary.
 
 Optional stretch goals from Section 3.4 of the project brief are also not included:
 - Database migrations with Alembic (tables are currently created via `Base.metadata.create_all`)
