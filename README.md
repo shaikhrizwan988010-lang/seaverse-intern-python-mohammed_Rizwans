@@ -1,6 +1,6 @@
 # Zameen IQ Listings Service
 
-A backend REST API for land and property listings across India, built as part of the **Seaverse Python Developer Intern** project. It validates incoming property data, converts regional Indian land units to square feet, enforces a safe listing approval workflow, masks owner phone numbers in public responses, supports rich search/filtering/sorting/pagination, and provides a resilient bulk CSV importer.
+A backend REST API for land and property listings across India, built as part of the **Seaverse Python Developer Intern** project. It validates incoming property data, converts regional Indian land units to square feet, enforces a safe listing approval workflow, masks owner phone numbers in public responses, and supports rich search/filtering/sorting/pagination.
 
 ---
 
@@ -15,7 +15,7 @@ A backend REST API for land and property listings across India, built as part of
 
 ---
 
-## Implemented Features (F1–F9)
+## Implemented Features (F1–F6, F8–F9)
 
 1. **Models, Schemas & Database (F1):** 17-column SQLAlchemy `Listing` model stored in SQLite, with separate Pydantic v2 schemas for create (`ListingCreate`), partial update (`ListingUpdate`), status change (`ListingStatusUpdate`), public output (`ListingPublic`), and paginated list (`ListingListResponse`).
 2. **Strict Input Validation (F1):** Enforces title/district/owner lengths, positive `area_value` and `price_inr` (whole rupees as `int`), valid enums (`property_type`, `area_unit`, `status`), all 28 Indian states + 8 union territories (case-insensitive normalization), and 10-digit Indian mobile numbers starting with `6–9` (stripping spaces and optional `+91`).
@@ -24,9 +24,8 @@ A backend REST API for land and property listings across India, built as part of
 5. **Area Unit Conversion (F4):** `app/services/area.py` converts `sq_ft`, `sq_m` (`10.7639`), `acre` (`43560`), `hectare` (`107639.1`), `guntha` (`1089`), and `cent` (`435.6`) into `area_sqft`, and automatically recalculates on `PATCH` when `area_value` or `area_unit` changes.
 6. **Status Workflow (F5):** Centralized transition rules in `app/services/status.py` allowing only `draft → submitted`, `submitted → verified`, `submitted → rejected`, and `rejected → draft`. Disallowed transitions return `409 Conflict`.
 7. **Computed & Private Fields (F6):** Every public listing response computes `price_per_sqft` (rounded to 2 decimals) and masks `owner_phone` as `******XXXX` (`owner_phone_masked`). Full phone numbers are never returned.
-8. **Bulk CSV Import (F7):** `scripts/import_csv.py` reads `sample_listings.csv` (30 made-up records including 6 invalid rows), imports valid rows, continues past errors, writes `import_errors.csv` (`row_number`, `column`, `reason`), and logs a summary (`24 imported, 6 failed`).
-9. **Automated Testing (F8):** `tests/test_listings.py` contains 22 passing `pytest` tests using an isolated temporary SQLite test database via `tests/conftest.py`.
-10. **Errors, Logging & Config (F9):** Consistent JSON error format (`{"error": {"code", "message", "details"}}`), Python `logging` module throughout the API and importer, and environment variable support via `.env.example`.
+8. **Automated Testing (F8):** `tests/test_listings.py` contains 21 passing `pytest` tests using an isolated temporary SQLite test database via `tests/conftest.py`.
+9. **Errors, Logging & Config (F9):** Consistent JSON error format (`{"error": {"code", "message", "details"}}`), Python `logging` module across the API, and environment variable support via `.env.example`.
 
 ---
 
@@ -47,12 +46,9 @@ ZameenIQ/
 │   │   └── status.py          # Centralized status workflow rules
 │   └── routers/
 │       └── listings.py        # All /listings API endpoints
-├── scripts/
-│   └── import_csv.py          # Bulk CSV importer & error report generator
 ├── tests/
 │   ├── conftest.py            # Isolated temporary SQLite test DB & TestClient fixture
-│   └── test_listings.py       # 22 automated pytest tests
-├── sample_listings.csv        # 30 made-up records (24 valid, 6 deliberately invalid)
+│   └── test_listings.py       # 21 automated pytest tests
 ├── requirements.txt           # Pinned Python dependencies
 ├── .env.example               # Example environment variables
 ├── README.md                  # Project documentation & usage guide
@@ -91,21 +87,7 @@ Tests use an isolated temporary SQLite database per test (`tmp_path`), so your l
 pytest -v
 ```
 
-Expected result: **22 passed**.
-
----
-
-## Running the Bulk CSV Importer
-
-```zsh
-python scripts/import_csv.py
-```
-
-This validates every row in `sample_listings.csv`, inserts the 24 valid rows into the configured SQLite database, writes the 6 invalid rows to `import_errors.csv`, and logs:
-
-```text
-24 imported, 6 failed
-```
+Expected result: **21 passed**.
 
 ---
 
@@ -200,9 +182,11 @@ curl -X DELETE http://127.0.0.1:8000/listings/1
 
 ---
 
-## What Is Not Included (Optional Stretch Goals)
+## What Is Not Included
 
-All required features (**F1–F9**) are implemented and verified. The optional bonus items from Section 3.4 of the project brief are not yet added:
+- **Bulk CSV Import (F7):** Not included in this submission. If added, I would build a `scripts/import_csv.py` CLI script using Python's `csv.DictReader`, validate each row with `ListingCreate`, skip invalid rows instead of stopping, write rejected rows to `import_errors.csv`, and log the import summary.
+
+Optional stretch goals from Section 3.4 of the project brief are also not included:
 - Database migrations with Alembic (tables are currently created via `Base.metadata.create_all`)
 - Dockerfile
 - GitHub Actions CI workflow (`ruff` + `pytest`)

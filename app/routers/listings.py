@@ -34,11 +34,7 @@ SORT_OPTIONS = {
 
 
 # CREATE LISTING
-@router.post(
-    "",
-    response_model=ListingPublic,
-    status_code=status.HTTP_201_CREATED,
-)
+@router.post( "",response_model=ListingPublic,status_code=status.HTTP_201_CREATED,)
 def create_listing(
     payload: ListingCreate,
     db: Session = Depends(get_db),

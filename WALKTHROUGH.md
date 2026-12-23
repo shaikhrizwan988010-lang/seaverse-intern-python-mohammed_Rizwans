@@ -28,7 +28,6 @@ The service is a **FastAPI + SQLAlchemy 2 + SQLite** backend for property listin
 | Status workflow rules | `app/services/status.py` |
 | HTTP endpoints | `app/routers/listings.py` |
 | App wiring, error format, health check | `app/main.py` |
-| Bulk CSV import | `scripts/import_csv.py` |
 | Automated tests | `tests/conftest.py`, `tests/test_listings.py` |
 
 ---
@@ -52,12 +51,8 @@ flowchart TD
     router --> main["app/main.py"]
     config --> main
     database --> main
-    schemas --> csv["scripts/import_csv.py"]
-    area --> csv
-    database --> csv
     main --> conftest["tests/conftest.py"]
     conftest --> tests["tests/test_listings.py"]
-    csv --> tests
 ```
 
 ### Request lifecycle: `POST /listings`
@@ -119,7 +114,7 @@ stateDiagram-v2
 - **`area_sqft` is pre-computed and stored.** The seller's original `area_value` and `area_unit` are kept too, so range filters and sorting stay fast in SQLite.
 - **Soft delete (`is_deleted`).** Rows are preserved but behave as deleted for every public caller.
 - **Private data never leaves the API.** `ListingPublic` omits `owner_phone` and `is_deleted`, and exposes only `owner_phone_masked` (`******` plus the last 4 digits).
-- **One source of truth for rules.** State and phone normalizers are shared between create and update schemas, the CSV importer reuses `ListingCreate` and `convert_to_sqft`, and transition rules live in one dictionary.
+- **One source of truth for rules.** State and phone normalizers are shared between create and update schemas, and transition rules live in one dictionary.
 - **Business rules stay out of HTTP.** `services/` raises plain exceptions such as `InvalidStatusTransitionError`, and the router translates them into status codes.
 - **Config via environment.** `DATABASE_URL` and `LOG_LEVEL` can change without touching code, which is how tests swap databases.
 - **Tests are isolated.** Every test gets a fresh temporary SQLite database and never touches `zameen.db`.
@@ -133,8 +128,7 @@ stateDiagram-v2
 | `app/__init__.py` | Marks `app/` as a package so `app.models`, `app.schemas`, etc. import cleanly. |
 | `requirements.txt` | Pinned versions of `fastapi`, `uvicorn`, `sqlalchemy`, `python-dotenv`, `pytest`, `httpx`. Recreate the environment with `pip install -r requirements.txt`. |
 | `.env.example` | Template of supported variables (`DATABASE_URL`, `LOG_LEVEL`) with no secrets committed. |
-| `.gitignore` | Excludes `.venv/`, `__pycache__/`, `*.pyc`, `.env`, `*.db`, `.DS_Store`, `import_errors.csv`, `.pytest_cache/`. |
-| `sample_listings.csv` | 30 made-up rows: 24 valid (covering all property types and area units) and 6 deliberately invalid, for testing the importer. |
+| `.gitignore` | Excludes `.venv/`, `__pycache__/`, `*.pyc`, `.env`, `*.db`, `.DS_Store`, `.pytest_cache/`. |
 
 ---
 
@@ -158,7 +152,7 @@ Loads settings from environment variables or a `.env` file, with safe local defa
 ### `app/database.py`
 
 Configures the SQLAlchemy 2 engine, session factory, declarative `Base`, and the `get_db` dependency.
-**Used by:** `app/models.py` (inherits `Base`), `app/main.py` (`Base`, `engine`), `app/routers/listings.py` (`get_db`), `scripts/import_csv.py` (`SessionLocal`).
+**Used by:** `app/models.py` (inherits `Base`), `app/main.py` (`Base`, `engine`), `app/routers/listings.py` (`get_db`).
 
 | Line | Code | What it does, and why |
 | :--- | :--- | :--- |
@@ -180,7 +174,7 @@ Configures the SQLAlchemy 2 engine, session factory, declarative `Base`, and the
 ### `app/models.py`
 
 Defines the choice enums (`PropertyType`, `AreaUnit`, `ListingStatus`) and the 17-column `Listing` table.
-**Used by:** `app/schemas.py`, `app/services/area.py`, `app/services/status.py`, `app/routers/listings.py`, `scripts/import_csv.py`, `tests/`.
+**Used by:** `app/schemas.py`, `app/services/area.py`, `app/services/status.py`, `app/routers/listings.py`, `tests/`.
 
 | Line | Code | What it does, and why |
 | :--- | :--- | :--- |
@@ -223,7 +217,7 @@ The official list of 28 states and 8 union territories, plus a lowercase lookup 
 ### `app/schemas.py`
 
 Pydantic v2 schemas that validate incoming requests and shape public responses without leaking private data.
-**Used by:** `app/routers/listings.py`, `scripts/import_csv.py`, `tests/`.
+**Used by:** `app/routers/listings.py`, `tests/`.
 
 | Line | Code | What it does, and why |
 | :--- | :--- | :--- |
@@ -246,7 +240,7 @@ Pydantic v2 schemas that validate incoming requests and shape public responses w
 ### `app/services/area.py`
 
 Converts any of the 6 area units to square feet using the project's exact constants.
-**Used by:** `app/routers/listings.py`, `scripts/import_csv.py`, `tests/test_listings.py`.
+**Used by:** `app/routers/listings.py`, `tests/test_listings.py`.
 
 | Line | Code | What it does, and why |
 | :--- | :--- | :--- |
@@ -313,27 +307,6 @@ The entry point. Configures logging, creates tables, attaches the router, format
 
 ---
 
-### `scripts/import_csv.py`
-
-Bulk-imports listings from `sample_listings.csv`, validating each row with `ListingCreate`, skipping bad rows, writing `import_errors.csv`, and logging a summary.
-**Used by:** developers via the CLI, and `tests/test_listings.py` (tests `import_listings_from_csv`).
-
-| Line | Code | What it does, and why |
-| :--- | :--- | :--- |
-| 2–8 | Imports (`csv`, `logging`, `sys`, `Path`, `ValidationError`, `Session`) | CSV, file and logging modules plus Pydantic and SQLAlchemy types. |
-| 10–13 | `PROJECT_ROOT = ...` / `sys.path.insert(0, str(PROJECT_ROOT))` | Adds the repo root to `sys.path` so `python scripts/import_csv.py` can find `app`. |
-| 15–18 | `from app.database import ...` / `from app.models import ...` / `ListingCreate` / `convert_to_sqft` | Reuses the API's model, schema and area logic so rules stay consistent. |
-| 21–26 | `logging.basicConfig(...)` / `logger = logging.getLogger(__name__)` | Logging for warnings and summaries, not `print()`. |
-| 29–36 | `def import_listings_from_csv(csv_path, error_path, db) -> tuple[int, int]:` | Takes paths and a `Session` as parameters, so the CLI and `pytest` can each run it on separate databases. |
-| 38–46 | `with csv_path.open(...)` / `csv.DictReader` / `cleaned_row` | Reads from line 2 (skipping the header) and converts empty strings `""` to `None` for optional fields. |
-| 48–66 | `try: payload = ListingCreate(**cleaned_row)` / `except ValidationError ... continue` | Validates each row. On failure it records `[row_number, column, reason]` and moves on instead of crashing. |
-| 68–95 | `convert_to_sqft` / `Listing(...)` / `db.add(listing)` / `db.commit()` | Converts area, stages each valid `Listing` as `draft`, and commits all valid rows together. |
-| 97–101 | `with error_path.open("w", ...)` / `csv.writer` | Writes `import_errors.csv` with header `row_number,column,reason`. |
-| 103–105 | `logger.info("%d imported, %d failed", imported_count, len(errors))` | Logs the summary and returns the counts. |
-| 108–124 | `def main(): ...` / `if __name__ == "__main__": main()` | Creates tables if needed, opens and closes `SessionLocal()`, and runs only when executed directly. |
-
----
-
 ### `tests/conftest.py`
 
 Provides an isolated `client` fixture backed by a fresh temporary SQLite database for every test.
@@ -352,11 +325,11 @@ Provides an isolated `client` fixture backed by a fresh temporary SQLite databas
 
 ### `tests/test_listings.py`
 
-22 automated tests covering every requirement (F1–F9) without touching the real database.
+21 automated tests covering the API features without touching the real database.
 
 | Line | Test(s) | What it verifies |
 | :--- | :--- | :--- |
-| 1–8 | Imports (`pytest`, `create_engine`, `sessionmaker`, `Base`, `AreaUnit`, `convert_to_sqft`, `import_listings_from_csv`) | Testing helpers and the functions tested directly. |
+| 1–7 | Imports (`pytest`, `AreaUnit`, `convert_to_sqft`) | Testing helpers and the area conversion helper tested directly. |
 | 11–26 | `make_payload(**overrides)` | Reusable valid payload with overrides, so tests don't repeat an 11-field dict. |
 | 29–32 | `test_health_check` | `GET /health` returns `200` and `{"status": "ok"}`. |
 | 35–43 | `test_create_listing_and_phone_masking` | `POST /listings` returns `201`, `draft`, `area_sqft`, `price_per_sqft`, `owner_phone_masked`, and never `owner_phone`. |
@@ -368,12 +341,11 @@ Provides an isolated `client` fixture backed by a fresh temporary SQLite databas
 | 121–141 | `test_status_workflow_all_allowed_transitions` / `test_status_workflow_disallowed_transition_returns_409` | The full valid path (`draft→submitted→rejected→draft→submitted→verified`) works, and invalid jumps return `409`. |
 | 144–166 | `test_filters_and_sorting` | `state`, `max_price` and `q` filters work. |
 | 169–180 | `test_pagination_limit_and_offset` | `sort=price_asc`, `limit`, `offset`, `total`, and `422` when `limit=51`. |
-| 183–198 | `test_csv_import_on_separate_db` | Runs the importer on a temporary DB, asserts `24 imported, 6 failed`, and checks `import_errors.csv` is created. |
-| 201–215 | `test_consistent_json_error_format` | Both `404` and `422` return the standard `{"error": {"code", "message", "details"}}` shape. |
+| 183–198 | `test_consistent_json_error_format` | Both `404` and `422` return the standard `{"error": {"code", "message", "details"}}` shape. |
 
 ---
 
-## 7. Running, importing and testing
+## 7. Running and testing
 
 ```bash
 # 1. Install dependencies
@@ -385,11 +357,6 @@ cp .env.example .env
 # 3. Start the API (Swagger UI at http://127.0.0.1:8000/docs)
 uvicorn app.main:app --reload
 
-# 4. Bulk-import the sample data
-python scripts/import_csv.py
-
-# 5. Run the test suite
+# 4. Run the test suite
 pytest
 ```
-
-After the import you should see a log line like `24 imported, 6 failed`, and any rejected rows will be listed in `import_errors.csv` as `row_number,column,reason`.

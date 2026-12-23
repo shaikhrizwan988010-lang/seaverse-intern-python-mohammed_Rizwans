@@ -1,13 +1,9 @@
 #this code is taken from the chatGpt .i copy pasted the code .this is for testing the code.
 #i undertamd the code 
 import pytest
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
 
-from app.database import Base
 from app.models import AreaUnit
 from app.services.area import convert_to_sqft
-from scripts.import_csv import PROJECT_ROOT, import_listings_from_csv
 
 
 def make_payload(**overrides):
@@ -177,25 +173,6 @@ def test_pagination_limit_and_offset(client):
 
     too_big = client.get("/listings", params={"limit": 51})
     assert too_big.status_code == 422
-
-
-def test_csv_import_on_separate_db(tmp_path):
-    engine = create_engine(f"sqlite:///{tmp_path / 'csv_test.db'}")
-    Base.metadata.create_all(bind=engine)
-    Session = sessionmaker(bind=engine)
-    error_csv = tmp_path / "import_errors.csv"
-
-    with Session() as db:
-        imported, failed = import_listings_from_csv(
-            PROJECT_ROOT / "sample_listings.csv",
-            error_csv,
-            db,
-        )
-
-    engine.dispose()
-    assert imported == 24
-    assert failed == 6
-    assert error_csv.exists()
 
 
 def test_consistent_json_error_format(client):
