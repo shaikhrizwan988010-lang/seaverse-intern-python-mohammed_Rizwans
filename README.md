@@ -4,6 +4,15 @@ A backend REST API for land and property listings across India, built as part of
 
 ---
 
+## Live Deployment (Render)
+
+- **Interactive API Docs (Swagger UI):** https://seaverse-intern-python-mohammed-rizwans.onrender.com/docs
+- **Health Check:** https://seaverse-intern-python-mohammed-rizwans.onrender.com/health
+
+*(Note: Hosted on Render's free tier—the first request may take 30–50 seconds to wake up if the server is asleep.)*
+
+---
+
 ## Tech Stack
 
 - **Language:** Python 3.11+ (tested on Python 3.15.3)
