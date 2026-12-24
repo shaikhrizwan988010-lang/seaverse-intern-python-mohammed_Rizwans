@@ -165,6 +165,22 @@ def list_listings(
     )
 
 
+@router.get("/get_all_records", response_model=list[ListingPublic])
+def get_all_records(db: Session = Depends(get_db)):
+    get_all = db.scalars(select(Listing)).all()
+    return [ListingPublic.from_listing(item) for item in get_all]
+
+@router.get("/deleted", response_model=list[ListingPublic], status_code=status.HTTP_200_OK)
+def get_deleted_listings(db: Session = Depends(get_db)):
+    listings = db.scalars(
+        select(Listing).where(Listing.is_deleted.is_(True))
+    ).all()
+    return [ListingPublic.from_listing(item) for item in listings]
+
+
+
+
+
 # GET SINGLE LISTING
 @router.get("/{listing_id}", response_model=ListingPublic)
 def get_listing(
