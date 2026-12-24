@@ -4,212 +4,378 @@ This log tracks what I built, what I learned, what problems I ran into, and how 
 
 ---
 
-## Day 1 & Session 1 — 2026-12-16 (Setup, Git, Database & Core Data Model)
+#Day 1
+Planned: Virtual environment, FastAPI Hello World, Git repository,
+GET /health
+- Did:
+  - Created a Python virtual environment (.venv).
+  - Installed FastAPI and Uvicorn.
+  - Created a basic FastAPI application.
+  - Started the development server using Uvicorn.
+  - Created a GET /health endpoint.
+  - Tested the endpoint using the browser or Swagger UI.
+  - Initialized a Git repository for version control.
+- Learnt:
+  - Why virtual environments are used to manage project
+    dependencies.
+  - What FastAPI is and how to create an application.
+  - How @app.get() defines a GET API endpoint.
+  - How Uvicorn runs the FastAPI application.
+  - How to test an API using /docs.
+  - Basic Git concepts such as repository initialization and
+    tracking changes.
+- Stuck on / how I solved it:
+  - Initially, the python command was not recognized, so I used
+    python3 to create the virtual environment.
+  - Had some difficulty understanding how the FastAPI application
+    connects with Uvicorn.
+  - Solved these issues by checking terminal commands, understanding
+    the project structure, and testing the application step by step.
+- AI use (tool, what for):
+  - ChatGPT: Used to understand FastAPI concepts, virtual
+    environments, API endpoints, Uvicorn commands, and Git basics.
+  - Asked for explanations and troubleshooting help instead of
+    simply copying code.
+Day 2 & 3
+Planned: Database setup, Listing model, Pydantic schemas and
+validation
+- Did:
+  - Configured SQLite as the database for the FastAPI project.
+  - Created the database connection using SQLAlchemy.
+  - Configured the SQLAlchemy engine and session.
+  - Created the Base class for defining database models.
+  - Created the Listing model with fields such as title, property
+    type, state, district, area, price, owner name, and contact
+    details.
+  - Created Pydantic schemas such as ListingCreate,
+    ListingUpdate, and ListingPublic.
+  - Added validation for input fields using Pydantic.
+  - Implemented basic normalization and validation for state names
+    and phone numbers.
+- Learnt:
+  - Difference between a database model and a Pydantic schema.
+  - How SQLAlchemy connects a Python application to a database.
+  - Purpose of create_engine(), sessionmaker(), and
+    DeclarativeBase.
+  - How database columns are defined using mapped_column().
+  - How Pydantic validates incoming request data.
+  - Difference between required and optional fields.
+  - How field_validator is used for custom validation.
+  - Why separate schemas are used for creating, updating, and
+    returning data.
+- Stuck on / how I solved it:
+  - Initially found it difficult to understand the relationship
+    between SQLAlchemy models and Pydantic schemas.
+  - Was confused about database sessions and how they are used in
+    API endpoints.
+  - Solved these difficulties by studying each component separately
+    and understanding how the database model and schema work
+    together.
+- AI use (tool, what for):
+  - ChatGPT: Used to understand SQLAlchemy database
+    configuration, model creation, Pydantic schemas, and custom
+    validation.
+  - Asked for line-by-line code explanations and troubleshooting
+    help.
+  - Used AI as a learning assistant to understand why each component
+    was needed rather than just copying code.
+Day 4
+Planned: Create and get-one endpoints
+- Did:
+  - Implemented the POST /listings endpoint to create a new
+    property listing.
+  - Used the ListingCreate Pydantic schema to validate incoming
+    request data.
+  - Created a SQLAlchemy Listing object using the validated data.
+  - Saved the listing in the SQLite database using db.add() and
+    db.commit().
+  - Used db.refresh() to retrieve database-generated values.
+  - Implemented the GET /listings/{listing_id} endpoint to
+    retrieve a specific listing by ID.
+  - Added a check to return HTTP 404 when the requested listing does
+    not exist.
+  - Used response_model to control the structure of API responses.
+- Learnt:
+  - Difference between POST and GET HTTP methods.
+  - How FastAPI receives and validates request-body data.
+  - How Depends(get_db) provides a database session to an
+    endpoint.
+  - How SQLAlchemy performs database insert and read operations.
+  - Purpose of db.add(), db.commit(), and db.refresh().
+  - How db.get() retrieves a database record using its primary
+    key.
+  - How HTTPException is used to handle errors.
+  - Why response_model is used to define and validate API response
+    data.
+- Stuck on / how I solved it:
+  - Initially found it difficult to understand how request data
+    becomes a database record.
+  - Was confused about the difference between db.add(),
+    db.commit(), and db.refresh().
+  - Had difficulty understanding how Depends(get_db) provides a
+    database session.
+  - Solved these issues by tracing the request flow step by step,
+    from the API request to database storage and response
+    generation.
+- AI use (tool, what for):
+  - ChatGPT: Used to understand POST and GET endpoint
+    implementation.
+  - Asked for line-by-line explanations of SQLAlchemy database
+    operations.
+  - Used AI to understand dependency injection, response models, and
+    HTTP status codes.
+  - Used AI for debugging and learning the purpose of each line of
+    code rather than simply copying it.
+Day 5
+Planned: Update and soft delete, 404 and 409 cases
+- Did:
+  - Implemented the PATCH /listings/{listing_id} endpoint to
+    update existing property listings.
+  - Used the ListingUpdate Pydantic schema to validate update
+    data.
+  - Used model_dump(exclude_unset=True) to retrieve only the
+    fields provided by the client.
+  - Updated database records using SQLAlchemy.
+  - Implemented soft deletion by setting is_deleted = True instead
+    of permanently deleting a listing.
+  - Added checks to return HTTP 404 when a listing does not exist.
+  - Added business-rule checks to return HTTP 409 when an operation
+    is not allowed.
+- Learnt:
+  - Difference between PUT and PATCH.
+  - How partial updates work in FastAPI.
+  - Purpose of model_dump(exclude_unset=True).
+  - How setattr() dynamically updates object attributes.
+  - Difference between hard delete and soft delete.
+  - How HTTP 404 (Not Found) and HTTP 409 (Conflict) are used.
+  - How business logic prevents invalid operations.
+  - Why soft deletion is useful for retaining database records.
+- Stuck on / how I solved it:
+  - Initially found it difficult to understand how PATCH updates
+    only the fields provided by the user.
+  - Was confused about how exclude_unset=True works.
+  - Found it difficult to understand the difference between hard
+    delete and soft delete.
+  - Solved these issues by using small examples and tracing how data
+    changes in the database.
+- AI use (tool, what for):
+  - ChatGPT: Used to understand PATCH implementation, partial
+    updates, and soft deletion.
+  - Asked for explanations of model_dump(), setattr(), and
+    SQLAlchemy update operations.
+  - Used AI to understand HTTP error codes 404 and 409.
+  - Used AI for debugging and understanding the business logic
+    behind update and delete operations.
+Day 6
+Planned: Area conversion, price per sq ft, phone masking
+- Did:
+  - Implemented area conversion to convert different measurement
+    units into square feet.
+  - Added support for units such as sq_ft, sq_m, acre,
+    hectare, guntha, and cent.
+  - Implemented price-per-square-foot calculation.
+  - Implemented phone number masking to protect the owner's contact
+    information in API responses.
+  - Integrated the calculated and formatted values into the listing
+    response.
+- Learnt:
+  - How to write reusable utility functions.
+  - How dictionary mappings can be used for unit conversions.
+  - How to perform calculations using Python functions.
+  - How to calculate price per square foot.
+  - Why sensitive information should be protected in API responses.
+  - How phone masking works using string operations.
+- Stuck on / how I solved it:
+  - Initially found it difficult to understand how different area
+    units are converted into square feet.
+  - Was confused about where to perform the price-per-square-foot
+    calculation.
+  - Needed clarification on why phone numbers should be masked.
+  - Solved these issues by understanding the conversion formulas,
+    separating calculations into reusable functions, and examining
+    example inputs and outputs.
+- AI use (tool, what for):
+  - ChatGPT: Used to understand area conversion formulas and
+    Python dictionary mappings.
+  - Asked for explanations of price-per-square-foot calculations and
+    phone masking.
+  - Used AI to understand why utility functions and data protection
+    are important in backend development.
+Day 7 & 8
+Planned: Search, filters, sorting, pagination
+- Did:
+  - Implemented filtering for listings based on state, district,
+    property type, and status.
+  - Added minimum and maximum price filters.
+  - Added minimum and maximum area filters.
+  - Implemented keyword search using listing title and locality.
+  - Added sorting options such as price ascending, price descending,
+    newest, and area descending.
+  - Implemented pagination using limit and offset.
+  - Added a total record count to the API response.
+- Learnt:
+  - Difference between filtering and searching.
+  - How SQLAlchemy's where() condition works.
+  - How and_() and or_() combine database conditions.
+  - How ilike() performs case-insensitive searching.
+  - How order_by() sorts database records.
+  - How limit() and offset() implement pagination.
+  - How func.count() and db.scalar() retrieve the total number
+    of matching records.
+  - How query parameters allow clients to customize API requests.
+- Stuck on / how I solved it:
+  - Initially found it difficult to build dynamic filters based on
+    optional query parameters.
+  - Was confused about the difference between db.scalar() and
+    db.scalars().
+  - Found it difficult to understand how sorting and pagination work
+    together.
+  - Solved these issues by learning each SQLAlchemy operation
+    separately and testing different combinations of query
+    parameters.
+- AI use (tool, what for):
+  - ChatGPT: Used to understand SQLAlchemy queries, filtering,
+    searching, sorting, and pagination.
+  - Asked for line-by-line explanations of select(), where(),
+    or_(), order_by(), limit(), and offset().
+  - Used AI to understand database query execution and troubleshoot
+    incorrect results.
+Day 9
+Planned: Status workflow
+- Did:
+  - Implemented a listing status workflow using Python Enum.
+  - Defined statuses such as DRAFT, SUBMITTED, VERIFIED, and
+    REJECTED.
+  - Created a dictionary to define allowed status transitions.
+  - Implemented business logic to validate status changes.
+  - Added handling for invalid status transitions using a custom
+    exception.
+  - Integrated status validation into the API endpoint.
+  - Used HTTP 409 Conflict when a requested status transition is not
+    allowed.
+- Learnt:
+  - What Enum is and why it is useful for predefined values.
+  - How dictionaries and sets can represent allowed status
+    transitions.
+  - What business logic means in backend development.
+  - How to separate business logic from API route functions using a
+    service layer.
+  - How custom exceptions work in Python.
+  - How to handle invalid status transitions.
+  - Why HTTP 409 Conflict is appropriate for certain business-rule
+    violations.
+- Stuck on / how I solved it:
+  - Initially found it difficult to understand how to control the
+    movement between different statuses.
+  - Was confused about how dictionaries and sets work together to
+    validate transitions.
+  - Needed clarification on why business logic should be placed in a
+    separate service file.
+  - Solved these issues by creating a status transition table and
+    testing valid and invalid transitions step by step.
+- AI use (tool, what for):
+  - ChatGPT: Used to understand Python Enum, dictionaries, sets,
+    and custom exceptions.
+  - Asked for explanations of status transition logic and
+    service-layer architecture.
+  - Used AI to test different workflow scenarios and understand HTTP
+    409 error handling.
+Day 10
+Planned: Tests, logging, config, error format
+- Did:
+  - Set up automated testing using Pytest.
+  - Created test cases for API endpoints and database operations.
+  - Tested successful API requests and error scenarios.
+  - Configured application settings using environment variables and
+    a .env file.
+  - Implemented logging to record application events and errors.
+  - Standardized API error responses using a consistent JSON
+    structure.
+  - Added exception handling for HTTP errors and request validation
+    errors.
+- Learnt:
+  - What automated testing is and why it is important.
+  - How Pytest and FastAPI TestClient work together.
+  - How fixtures are used to reuse test setup.
+  - How dependency overrides allow tests to use a separate test
+    database.
+  - Difference between unit testing and API testing.
+  - Why environment variables are used for configuration.
+  - How Python logging works.
+  - How exception handlers provide consistent error responses.
+- Stuck on / how I solved it:
+  - Initially found it difficult to understand how to test API
+    endpoints without affecting the actual database.
+  - Was confused about how Pytest fixtures and dependency overrides
+    work.
+  - Needed clarification on the difference between logging and
+    printing.
+  - Solved these issues by writing small test cases, using a
+    separate test database, and understanding the purpose of each
+    configuration component.
+- AI use (tool, what for):
+  - ChatGPT: Used to understand Pytest, TestClient, fixtures,
+    and database dependency overrides.
+  - Asked for help with logging configuration, environment
+    variables, and exception handlers.
+  - Used AI to understand test failures and debug errors.
+  - Used AI to improve the consistency of API error responses.
+Day 10
+Planned: README, WALKTHROUGH.md, demo video, clean-up
+- Did:
+  - Prepared the project README with an overview and setup
+    instructions.
+  - Documented the project structure and API endpoints.
+  - Created a WALKTHROUGH.md explaining the main application
+    workflow.
+  - Reviewed the project files and organized the code.
+  - Removed unnecessary files and checked project dependencies.
+  - Reviewed API functionality and tested important endpoints.
+  - Prepared a demonstration plan to explain the project features.
+- Learnt:
+  - How to write clear technical documentation.
+  - Importance of a README file in a software project.
+  - How to document API endpoints and request/response examples.
+  - How to explain project architecture and application workflows.
+  - Why code cleanup and proper project organization matter.
+  - How to present a backend project during a technical
+    demonstration.
+- Stuck on / how I solved it:
+  - Initially found it difficult to decide what information should
+    be included in the README.
+  - Needed help organizing the project explanation into a clear
+    sequence.
+  - Found it challenging to explain the complete request flow from
+    the API endpoint to the database.
+  - Solved these issues by reviewing the project structure,
+    documenting each feature separately, and preparing a
+    step-by-step walkthrough.
+- AI use (tool, what for):
+  - ChatGPT: Used to organize README content and prepare
+    technical documentation.
+  - Asked for help explaining project architecture, database
+    operations, and API workflows.
+  - Used AI to review documentation and identify areas that needed
+    clarification.
+  - Used AI to prepare a project demonstration and practice
+    explaining technical concepts for interviews.
+Overall Learning Summary
+During this project, I worked through the main stages of building a
+backend application using Python, FastAPI, SQLAlchemy, SQLite, and
+Pydantic.
 
-### 1. What I Completed
-- **Python Environment & Packages:**
-  - Created and activated a project virtual environment (`.venv/`) inside `/Users/rizzu_skh/Desktop/ZameenIQ` using Python `3.15.3`.
-  - Installed `fastapi==0.168.1`, `uvicorn==0.57.0`, `sqlalchemy==2.1.10`, and `python-dotenv==1.2.4` via `pip` and pinned them in `requirements.txt`.
-- **FastAPI Starter & Health Endpoint:**
-  - Created `app/__init__.py` and `app/main.py` with a FastAPI instance and the `GET /health` endpoint returning `{"status": "ok"}`.
-- **Git & GitHub Setup:**
-  - Initialized a local Git repository, connected it to my private GitHub repository (`seaverse-intern-python-mohammed_Rizwans`), created a root `.gitignore`, and pushed small incremental commits (`2c3442e`, `030c805`, `0806d5f`, `636ffc9`).
-- **Configuration & SQLite Database Setup (Feature F1):**
-  - Created `app/config.py` using `os` and `python-dotenv` (`load_dotenv()`) to read `DATABASE_URL` with fallback default `"sqlite:///./zameen.db"`.
-  - Created `app/database.py` with SQLAlchemy 2 `create_engine`, `sessionmaker` (`SessionLocal`), `DeclarativeBase` (`Base`), and the `get_db()` generator dependency (`yield db` inside `try...finally: db.close()`).
-- **SQLAlchemy Listing Model & Enums (Feature F1):**
-  - Created `app/models.py` with three `StrEnum` classes (`PropertyType`, `AreaUnit`, `ListingStatus`), helper functions (`enum_values`, `utc_now`), and the `Listing` model (`__tablename__ = "listings"`) containing all 17 required columns from Section 3.1 of the brief.
-  - Verified table creation in an in-memory SQLite database (`17` columns created cleanly).
-- **Indian States & Union Territories Data:**
-  - Created `app/data/states.py` with `VALID_STATES` (a tuple of all 28 Indian states and 8 union territories = 36 total) and `STATE_LOOKUP` (a lowercase-to-official-name dictionary), and verified `len(VALID_STATES) == 36` and case-insensitive lookup.
-
----
-
-### 2. What I Learned
-- **Virtual Environments & `requirements.txt`:**
-  - A virtual environment (`.venv/`) keeps project packages isolated so different Python projects do not clash. We never commit `.venv/` to Git; instead, `requirements.txt` records the exact package versions so anyone can recreate the environment with `pip install -r requirements.txt`.
-- **HTTP, FastAPI & Uvicorn:**
-  - HTTP `GET` requests fetch data, FastAPI maps URL paths like `/health` to Python functions via decorators (`@app.get('/health')`), converts returned Python dictionaries into JSON, and Uvicorn is the web server that runs `app.main:app`.
-- **Git Workflow & `.gitignore`:**
-  - Always create `.gitignore` *before* staging files so temporary cache folders (`__pycache__/`), `.venv/`, `.env`, and `*.db` files are ignored. Learned how `git rm -r --cached` untracks files from Git without deleting them locally, and why small commits with descriptive messages matter.
-- **Environment Configuration (`app/config.py`):**
-  - Reading `DATABASE_URL` with `os.getenv` and `load_dotenv()` avoids hardcoding database paths inside code.
-- **Database Engine, Sessions & `yield` (`app/database.py`):**
-  - `engine` is the connection bridge to SQLite (`check_same_thread=False` is needed because FastAPI handles requests across threads), `SessionLocal` creates one session per request, and `get_db()` uses `yield` instead of `return` so `finally: db.close()` always runs after FastAPI finishes sending the response.
-- **SQLAlchemy 2 Models, `StrEnum`, Money & Soft Deletes (`app/models.py`):**
-  - `StrEnum` restricts `property_type`, `area_unit`, and `status` to fixed valid string choices.
-  - Storing `price_inr` as `Integer` (whole rupees) avoids floating-point rounding errors.
-  - Storing pre-computed `area_sqft` alongside `area_value` and `area_unit` enables fast SQLite filtering and sorting across different Indian land units.
-  - `is_deleted` implements **soft delete** so deleted listings stay hidden from public endpoints while preserving database records.
-- **Reference Data (`app/data/states.py`):**
-  - Storing `VALID_STATES` as a `tuple` prevents accidental modification at runtime, and building `STATE_LOOKUP` enables case-insensitive validation and canonical capitalization.
-
----
-
-### 3. Problems I Encountered & How I Fixed Them
-1. **Duplicate virtual environments (`env/` and `.venv/`):**
-   - Initially created both `env/` and `.venv/`. Removed the extra `env/` folder and kept only `.venv/` to avoid package confusion.
-2. **Committed `__pycache__/` in first commit (`2c3442e`):**
-   - Forgot to create `.gitignore` before running `git add .`, which tracked `app/__pycache__/main.cpython-315.pyc`. Fixed it using `git rm -r --cached app/__pycache__`.
-3. **Edited `.venv/.gitignore` instead of root `.gitignore`:**
-   - Accidentally wrote ignore rules into `.venv/.gitignore` (replacing the `*` that Python puts there), which caused `git status` to show `.venv/` as untracked. Fixed by restoring `*` in `.venv/.gitignore` and creating `.gitignore` in the project root.
-4. **Unused imports in `app/database.py`:**
-   - Initially imported `engine` and `declarative_base` while defining `engine = create_engine(...)` and using `DeclarativeBase`. Removed both unused imports after code review.
-5. **Column mismatch in `app/models.py`:**
-   - My first version of `Listing` had 19 columns (`description`, `address`, `city`, `pincode` as `nullable=False`) instead of `district` and `locality`. Compared against Section 3.1 of the project brief, removed the 4 extra columns, adjusted `title` to `String(120)`, and added `district` and `locality` to match all 17 required columns.
-6. **Lookup error in `app/data/states.py`:**
-   - Initially created `VALID_STATES` without `STATE_LOOKUP`, causing an `ImportError` during testing. Converted `VALID_STATES` to a `tuple` and added the `STATE_LOOKUP` dictionary.
-
----
-
-### 4. How I Used AI for Learning (Honest Disclosure)
-- I used an AI coding mentor to learn Python and backend concepts step by step from beginner level (virtual environments, `pip`, Git, FastAPI, SQLAlchemy 2, `yield`, `StrEnum`, and soft deletes).
-- I wrote the project files (`app/main.py`, `app/config.py`, `app/database.py`, `app/models.py`, `app/data/states.py`, `requirements.txt`, `.gitignore`) step by step, had the AI review my code to spot issues (like `.venv/.gitignore` and the `Listing` column mismatch), and verified imports and database table creation myself in the terminal.
-- For this `LEARNING_LOG.md`, I asked the AI to help organize a detailed summary of today's completed steps, concepts, and issues based on my actual files and Git commits.
-
----
-
-### 5. Next Steps
-- Complete **Pydantic v2** schemas in `app/schemas.py` (`ListingCreate`, `ListingUpdate`, `ListingPublic` with `owner_phone` validation/masking and `price_per_sqft`).
-- Build area conversion (`app/services/area.py`) and status transition rules (`app/services/status.py`).
-- Build CRUD, search/filter/sort/pagination, and status endpoints (`app/routers/listings.py`).
-
----
-
-## Day 2 & Session 2 — 2026-12-19 (Pydantic v2 Schemas, Area & Status Services, CRUD & Workflow API)
-
-### 1. What I Completed
-- **Pydantic v2 Schemas (`app/schemas.py`, Feature F1 & F6):**
-  - Created `ListingCreate`, `ListingUpdate`, `ListingStatusUpdate`, `ListingPublic`, and `ListingListResponse`.
-  - Added `normalize_state()` (using `STATE_LOOKUP`) and phone normalization (stripping spaces and optional `+91`, checking 10 digits starting with `6`, `7`, `8`, or `9`).
-  - Added `mask_phone()` and `ListingPublic.from_listing()` to compute `price_per_sqft` (rounded to 2 decimals) and expose `owner_phone_masked` (`******0001`) instead of the full phone number.
-- **Area Conversion Service (`app/services/area.py`, Feature F4):**
-  - Created `AREA_TO_SQFT` dictionary and `convert_to_sqft()` supporting all 6 units (`sq_ft`, `sq_m`, `acre`, `hectare`, `guntha`, `cent`) with the exact project conversion factors, and verified all 6 conversions.
-- **Status Workflow Service (`app/services/status.py`, Feature F5):**
-  - Created `ALLOWED_TRANSITIONS` dictionary (`draft -> submitted`, `submitted -> verified/rejected`, `rejected -> draft`), custom exception `InvalidStatusTransitionError`, and `validate_status_transition()`.
-- **Listings Router & App Wiring (`app/routers/listings.py`, `app/main.py`, Feature F2, F4, F5):**
-  - Wired `Base.metadata.create_all(bind=engine)` and `listings` router into `app/main.py`.
-  - Implemented `POST /listings` (`201 Created`), `GET /listings/{listing_id}` (`200` / `404`), `PATCH /listings/{listing_id}` (`200` / `404` / `409` / `422` with automatic `area_sqft` recalculation), `DELETE /listings/{listing_id}` (soft delete returning `204 No Content`), and `POST /listings/{listing_id}/status` (`200` / `404` / `409`).
-  - Created a shared helper `get_active_listing_or_404()` to avoid repeating `404` / `is_deleted` checks across endpoints.
-  - Committed and pushed incremental updates (`66a91d4`, `578d165`, `5d708be`, `99023d2`).
-
----
-
-### 2. What I Learned
-- **SQLAlchemy Model vs Pydantic Schema:**
-  - `Listing` in `models.py` defines how rows are stored in SQLite, while schemas in `schemas.py` validate incoming JSON and control outgoing JSON so internal/private fields (`owner_phone`, `is_deleted`) never leak.
-- **Phone Masking & Computed Fields:**
-  - Putting `mask_phone()` (`"******" + phone[-4:]`) and `price_per_sqft` inside `ListingPublic.from_listing()` ensures every API response follows the same formatting and privacy rules.
-- **Clean Lookup Dictionaries & Custom Exceptions:**
-  - Using `AREA_TO_SQFT` and `ALLOWED_TRANSITIONS` dictionaries keeps conversion factors and workflow rules in one place instead of scattering `if/elif` chains.
-  - Using `set()` (not `{}`) for `ListingStatus.VERIFIED` creates an empty set because `{}` creates an empty dictionary in Python.
-- **FastAPI Request Lifecycle & Dependency Injection:**
-  - Learned the full `POST /listings` flow: `Client -> FastAPI Router -> Pydantic Validation -> Depends(get_db) -> Area Service -> SQLAlchemy (db.add, db.commit, db.refresh) -> ListingPublic -> JSON Response -> db.close()`.
-- **HTTP Status Codes & Partial Updates (`PATCH`):**
-  - `201 Created` on POST, `204 No Content` on DELETE, `404 Not Found` for missing or soft-deleted records, `409 Conflict` for disallowed edits or status transitions, and `422` for Pydantic validation errors.
-  - `payload.model_dump(exclude_unset=True)` with `setattr()` updates only the fields sent in a `PATCH` request.
-
----
-
-### 3. Problems I Encountered & How I Fixed Them
-1. **Unreachable validator line in `app/schemas.py` (`ListingUpdate.validate_phone`):**
-   - Initially indented `return normalize_phonr(value)` inside `if value is None:` right after `return None`, which prevented phone validation on `PATCH` requests. Fixed the indentation and verified that invalid phone numbers on `ListingUpdate` are rejected.
-2. **Accidental unused import & typo in `app/schemas.py`:**
-   - Editor auto-inserted `from turtle import title` and `normalize_phonr` was misspelled (still noted for cleanup alongside `"owneer_phone msuty..."`).
-3. **ImportError in `app/routers/listings.py`:**
-   - Wrote `from app.services import convert_to_sqft`, stopping at the `app/services` folder instead of the `area.py` module. Fixed to `from app.services.area import convert_to_sqft`.
-4. **Missing soft-delete check in `get_listing`:**
-   - Initially checked `if not listing:` without checking `listing.is_deleted`. Updated to `get_active_listing_or_404()` checking `if listing is None or listing.is_deleted:`.
-
----
-
-### 4. How I Used AI for Learning (Honest Disclosure)
-- Learned Pydantic v2 (`BaseModel`, `ConfigDict`, `Field`, `@field_validator`), `APIRouter`, `Depends(get_db)`, `HTTPException`, `model_dump(exclude_unset=True)`, and HTTP status codes step by step with my AI mentor.
-- Wrote `app/schemas.py`, `app/services/area.py`, `app/services/status.py`, and the initial `app/routers/listings.py` routes myself, and asked the AI to review and debug errors (`ImportError` and indentation) as well as complete the `PATCH`, `DELETE`, and `POST /status` endpoints in `app/routers/listings.py` after explaining how each line works.
-- Tested endpoints against SQLite and verified `GET /health`, `POST /listings`, `GET /listings/{id}`, `PATCH`, `DELETE`, and status transitions.
-
----
-
-### 5. Next Steps
-- Implement **Feature F3**: Search, filtering, sorting, and pagination on `GET /listings`.
-- Implement **Feature F7**: `sample_listings.csv` and `scripts/import_csv.py` with `import_errors.csv`.
-- Implement **Feature F8 & F9**: 15+ `pytest` tests on a separate test DB, logging, consistent JSON error handling, `.env.example`, `README.md`, and `WALKTHROUGH.md`.
-
----
-
-## Day 3 & Session 3 — 2026-12-20 (Search, Filtering, Sorting & Pagination)
-
-### 1. What I Completed
-- **Search, Filter, Sort & Pagination Endpoint (`app/routers/listings.py`, Feature F3):**
-  - Added `SORT_OPTIONS` dictionary mapping `"price_asc"`, `"price_desc"`, `"newest"`, and `"area_desc"` to SQLAlchemy `order_by` expressions.
-  - Implemented `GET /listings` (`list_listings`) supporting optional filters: `state`, `district`, `property_type`, `status` (via `status_filter` with `Query(alias="status")`), `min_price`, `max_price`, `min_area_sqft`, `max_area_sqft`, and `q` (searching `title` and `locality`).
-  - Excluded soft-deleted rows using `Listing.is_deleted.is_(False)` and added pagination with `limit` (default `20`, max `50`) and `offset` (default `0`), returning `ListingListResponse` (`total`, `limit`, `offset`, `items`).
-  - Verified all 12 query parameters in FastAPI OpenAPI and committed/pushed (`898b472`).
-
----
-
-### 2. What I Learned
-- **Path vs Query Parameters & `Query(...)` Validation:**
-  - Query parameters after `?` let users filter, sort, and paginate `GET /listings`, and `Query(default=20, ge=1, le=50)` lets FastAPI automatically reject requests exceeding `50` items with `422` to protect memory and database performance.
-- **SQLAlchemy 2 Dynamic Filtering (`select`, `func.count`, `ilike`, `or_`):**
-  - Building a `filters` list and unpacking it with `.where(*filters)` cleanly combines optional filters without writing nested `if/else` queries.
-  - Counting matching rows separately with `select(func.count()).select_from(Listing).where(*filters)` gives the true `total` before applying `.limit()` and `.offset()`.
-  - Using `Literal[...]` restricts `sort` to valid options and `Query(alias="status")` avoids shadowing FastAPI's `status` module.
-
----
-
-### 3. Problems I Encountered & How I Fixed Them
-- Initially wasn't sure how to test all the query filters and pagination parameters. Learned how to test them both interactively via Swagger UI (`/docs`) and directly via query-string URLs (`?state=karnataka&sort=price_asc`, `?limit=51` for `422`).
-
----
-
-### 4. How I Used AI for Learning (Honest Disclosure)
-- Asked my AI mentor to explain `select()`, `func.count()`, `ilike`, `or_`, `Literal`, `limit`/`offset`, and `Query(alias="status")` step by step, wrote `list_listings` in `app/routers/listings.py` myself, and had the AI verify the OpenAPI parameters and update this learning log entry.
-
----
-
-### 5. Next Steps
-- Implement **Feature F7**: `sample_listings.csv` and `scripts/import_csv.py` with `import_errors.csv`.
-- Implement **Feature F8 & F9**: 15+ `pytest` tests on a separate test DB, logging, consistent JSON error handling, `.env.example`, `README.md`, and `WALKTHROUGH.md`.
-
----
-
-## Day 3 & Session 4 — 2026-12-20 to 2026-12-23 (Automated Testing, Error Handling & Final Documentation)
-
-### 1. What I Completed
-- **Automated Test Suite (`tests/conftest.py`, `tests/test_listings.py`, Feature F8):**
-  - Installed `pytest==9.2.0` and `httpx==0.29.0` and pinned them in `requirements.txt`.
-  - Built `tests/conftest.py` using `tmp_path` and `app.dependency_overrides[get_db]` so every test runs on a clean, isolated temporary SQLite database.
-  - Wrote 21 passing tests covering health check, create/phone masking, validation errors, all 6 area conversions, `PATCH` recalculation & `409`, soft delete & `404`, all 4 allowed and disallowed status transitions, filters/sorting/pagination, and JSON error formatting.
-- **Logging, Error Formatting, Config & Docs (Feature F9):**
-  - Added `LOG_LEVEL` to `app/config.py`, created `.env.example`, and added Python `logging` + consistent JSON error handlers (`{"error": {"code", "message", "details"}}`) in `app/main.py`.
-  - Fixed minor typos in `app/schemas.py` (`normalize_phone` and error message).
-  - Completed `README.md` (setup in 5 commands, tests, `curl` examples, and noted F7 as excluded) and `WALKTHROUGH.md` (line-by-line explanation of every file).
-  - Removed Feature F7 (`scripts/import_csv.py` and `sample_listings.csv`) cleanly so the submitted codebase only contains code I can explain confidently in the live walkthrough.
-
----
-
-### 2. What I Learned
-- **Logging vs `print()`:**
-  - Python's `logging` module adds timestamps, log levels (`INFO`, `WARNING`, `EXCEPTION`), and configurable verbosity without editing code.
-- **Automated Testing & Fixtures:**
-  - `pytest` fixtures set up and tear down a fresh test DB per test, and `app.dependency_overrides[get_db]` swaps the database dependency cleanly without changing production code.
-- **Uniform API Error Handling:**
-  - Registering `@app.exception_handler` in `app/main.py` ensures `404`, `409`, `422`, and `500` responses always return the same predictable JSON structure without leaking internal tracebacks.
-
----
-
-### 3. Problems I Encountered & How I Fixed Them
-1. **`ModuleNotFoundError: No module named 'app'` when running `pytest` directly:**
-   - Running plain `pytest -v` failed while `python -m pytest -v` worked, and initially placed `sys.path.insert` *below* `from app.database import ...` in `tests/conftest.py`. Moved `PROJECT_ROOT` / `sys.path.insert` above the `app.*` imports, after which `pytest -v` passed.
-2. **Generated `.pytest_cache/` showing in `git status`:**
-   - Added `.pytest_cache/` to `.gitignore` so temporary test artifacts are not committed.
-
----
-
-### 4. How I Used AI for Learning (Honest Disclosure)
-- Used my AI mentor to learn `pytest` fixtures, `dependency_overrides`, `@pytest.mark.parametrize`, `logging`, and FastAPI exception handlers.
-- Asked the AI to complete the error handlers (`Step 18A`), draft `README.md` and `WALKTHROUGH.md` after reviewing my exact files, and update this `LEARNING_LOG.md`, while I verified every test (`pytest -v` → 21 passed) and reviewed the line-by-line explanations to prepare for the live walkthrough.
-
-
-
+Key areas covered:
+- Python virtual environments and project setup.
+- FastAPI routes and HTTP methods.
+- SQLAlchemy database configuration and CRUD operations.
+- Pydantic schemas and input validation.
+- Error handling and HTTP status codes.
+- Soft deletion and business-rule validation.
+- Area conversion and calculated listing values.
+- Search, filtering, sorting, and pagination.
+- Status workflows and service-layer logic.
+- Automated testing with Pytest.
+- Logging, environment configuration, and API documentation.
+Main takeaway: The project helped me understand how a backend API
+receives requests, validates data, applies business rules, interacts
+with a database, and returns structured responses.
