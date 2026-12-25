@@ -78,6 +78,31 @@ class ListingUpdate(BaseModel):
             return None
         return normalize_phone(value)
 
+class ListingPut(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    title: str = Field(min_length=5, max_length=120)
+    property_type: PropertyType
+    state: str
+    district: str = Field(min_length=2, max_length=60)
+    locality: str | None = Field(default=None, max_length=120)
+    survey_number: str | None = Field(default=None, max_length=30)
+    area_value: float = Field(gt=0)
+    area_unit: AreaUnit
+    price_inr: int = Field(gt=0)
+    owner_name: str = Field(min_length=2, max_length=80)
+    owner_phone: str
+
+    @field_validator("state")
+    @classmethod
+    def validate_state(cls, value: str) -> str:
+        return normalize_state(value)
+
+    @field_validator("owner_phone")
+    @classmethod
+    def validate_phone(cls, value: str) -> str:
+        return normalize_phone(value)
+        
 class ListingStatusUpdate(BaseModel):
     status: ListingStatus
     

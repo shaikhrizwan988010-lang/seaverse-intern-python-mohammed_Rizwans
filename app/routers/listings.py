@@ -13,6 +13,7 @@ from app.schemas import (
     ListingStatusUpdate,
     ListingUpdate,
     ListingListResponse,
+    ListingPut,
 )
 from app.services.area import convert_to_sqft
 from app.services.status import (
@@ -207,6 +208,41 @@ def get_active_listing_or_404(
 
     return listing
 
+@router.put(
+    "/{listing_id}",
+    response_model=ListingPublic,
+    status_code=status.HTTP_200_OK
+)
+def replace_listing(
+    listing_id: int,
+    payload: ListingPut,
+    db: Session = Depends(get_db)
+):
+    listing = get_active_listing_or_404(db, listing_id)
+
+    if listing.status not in {
+        ListingStatus.DRAFT,
+        ListingStatus.REJECTED
+    }:
+        raise HTTPException(
+            status_code=409,
+            detail="Only draft or rejected listings can be updated"
+        )
+
+    update_data = payload.model_dump()
+
+    for key, value in update_data.items():
+        setattr(listing, key, value)
+
+    listing.area_sqft = convert_to_sqft(
+        listing.area_value,
+        listing.area_unit
+    )
+
+    db.commit()
+    db.refresh(listing)
+
+    return ListingPublic.from_listing(listing)
 
 # UPDATE LISTING
 @router.patch("/{listing_id}", response_model=ListingPublic)
