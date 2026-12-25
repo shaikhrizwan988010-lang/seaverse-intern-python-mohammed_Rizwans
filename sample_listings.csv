@@ -1,0 +1,31 @@
+title,property_type,state,district,locality,survey_number,area_value,area_unit,price_inr,owner_name,owner_phone
+2 acre farmland near Srirangapatna,agricultural_land,Karnataka,Mandya,Srirangapatna,112/3A,2,acre,4500000,Test Owner 01,9000000001
+Residential plot in Pune west,residential_plot,Maharashtra,Pune,,,10,guntha,3200000,Test Owner 02,+91 90000 00002
+Corner commercial plot in Surat,commercial_plot,Gujarat,Surat,Adajan,45/2B,250,sq_m,8500000,Test Owner 03,8000000003
+Independent house in Mysuru,house,karnataka,Mysuru,Vijayanagar,78/1,2400,sq_ft,12000000,Test Owner 04,7000000004
+2 BHK apartment in Kochi,apartment,Kerala,Ernakulam,Kakkanad,19/4C,1150,sq_ft,5400000,Test Owner 05,6000000005
+Irrigated coconut farm in Pollachi,agricultural_land,Tamil Nadu,Coimbatore,Pollachi,201/7,1.5,hectare,9800000,Test Owner 06,9000000006
+Coastal plot near Alibaug,residential_plot,Maharashtra,Raigad,Alibaug,33/2,25,cent,6100000,Test Owner 07,+919000000007
+Warehouse land near Hyderabad,commercial_plot,Telangana,Rangareddy,Shamshabad,88/9,1.2,acre,15000000,Test Owner 08,9000000008
+3 BHK house in Jaipur,house,Rajasthan,Jaipur,Vaishali Nagar,,1800,sq_ft,9200000,Test Owner 09,8000000009
+Compact flat in Dwarka,apartment,Delhi,South West Delhi,Dwarka,14/B,950,sq_ft,7100000,Test Owner 10,7000000010
+Organic farm near Anand,agricultural_land,Gujarat,Anand,Vasad,64/1A,3,acre,7800000,Test Owner 11,6000000011
+Housing plot in Mangaluru,residential_plot,Karnataka,Dakshina Kannada,Surathkal,91/5,12,cent,3600000,Test Owner 12,9000000012
+Retail corner plot in Indore,commercial_plot,Madhya Pradesh,Indore,Vijay Nagar,52/8,300,sq_m,11000000,Test Owner 13,9000000013
+Duplex house in Bhubaneswar,house,Odisha,Khordha,Patia,,2100,sq_ft,8900000,Test Owner 14,8000000014
+Studio apartment in Chandigarh,apartment,Chandigarh,Chandigarh,Sector 22,5/1,620,sq_ft,4100000,Test Owner 15,7000000015
+Tea estate parcel in Munnar,agricultural_land,Kerala,Idukki,Devikulam,108/2,2,hectare,16500000,Test Owner 16,6000000016
+East facing plot in Warangal,residential_plot,Telangana,Warangal,Hanamkonda,77/4,15,guntha,2900000,Test Owner 17,9000000017
+Highway commercial plot in Ludhiana,commercial_plot,Punjab,Ludhiana,Sarabha Nagar,16/3,400,sq_m,14200000,Test Owner 18,9000000018
+Family house in Dehradun,house,Uttarakhand,Dehradun,Rajpur Road,,2600,sq_ft,13500000,Test Owner 19,+91 80000 00019
+Garden apartment in Salt Lake,apartment,West Bengal,North 24 Parganas,Salt Lake,31/7,1320,sq_ft,7600000,Test Owner 20,7000000020
+Mango orchard in Ratnagiri,agricultural_land,Maharashtra,Ratnagiri,Lanja,120/6,4,acre,6400000,Test Owner 21,6000000021
+Quiet plot in Puducherry,residential_plot,Puducherry,Puducherry,Auroville Rd,44/1,18,cent,4300000,Test Owner 22,9000000022
+Office plot in Noida,commercial_plot,Uttar Pradesh,Gautam Buddha Nagar,Sector 62,,500,sq_m,21000000,Test Owner 23,8000000023
+Hill view cottage in Shimla,house,Himachal Pradesh,Shimla,Sanjauli,9/2,1650,sq_ft,9500000,Test Owner 24,7000000024
+Plot,residential_plot,Karnataka,Mandya,Srirangapatna,10/A,1200,sq_ft,1500000,Bad Row 01,9000000025
+Farm near river valley,agricultural_land,Atlantis,Mandya,Srirangapatna,10/B,2,acre,2500000,Bad Row 02,9000000026
+Luxury castle on hill,castle,Kerala,Kochi,Fort Kochi,10/C,3000,sq_ft,9500000,Bad Row 03,9000000027
+Shop plot in Surat market,commercial_plot,Gujarat,Surat,Adajan,10/D,500,sq_ft,-100,Bad Row 04,9000000028
+Large farm in Nashik hills,agricultural_land,Maharashtra,Nashik,Igatpuri,10/E,5,bigha,5500000,Bad Row 05,9000000029
+Apartment in Jaipur city,apartment,Rajasthan,Jaipur,Malviya Nagar,10/F,1100,sq_ft,4200000,Bad Row 06,12345
